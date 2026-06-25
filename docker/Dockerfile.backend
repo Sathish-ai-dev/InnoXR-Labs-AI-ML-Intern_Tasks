@@ -1,0 +1,27 @@
+FROM python:3.11-slim
+
+# Install system dependencies for OpenCV and PyTorch
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    libgl1 \
+    libglib2.0-0 \
+    libgomp1 \
+    build-essential \
+    && rm -rf /var/lib/apt/lists/*
+
+WORKDIR /app
+
+# Copy requirements and install dependencies
+COPY backend/requirements.txt .
+RUN pip install --no-cache-dir -r requirements.txt
+
+# Copy backend source code
+COPY backend/ /app/backend/
+# Copy the environment file if it exists
+COPY .env /app/
+
+# Expose port
+EXPOSE 8000
+
+ENV PYTHONPATH=/app
+
+CMD ["python", "-m", "backend.app.main"]
